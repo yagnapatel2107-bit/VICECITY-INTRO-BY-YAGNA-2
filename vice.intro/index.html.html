@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GTA: Vice City Terminal -> Logo -> MP4 Video (FINAL)</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- General Styles and Variables --- */
+        :root {
+            --screen-blue: #0000AA; 
+            --text-color: #FFFFFF;
+            --pink-glow: #FF00FF; 
+        }
+
+        body {
+            background-color: #000;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Full-screen terminal area */
+        #screen-area {
+            background-color: var(--screen-blue);
+            color: var(--text-color);
+            font-family: 'VT323', monospace;
+            font-size: 30px;
+            width: 100vw; 
+            height: 100vh;
+            padding: 50px; 
+            box-sizing: border-box;
+            line-height: 1.2;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+            filter: contrast(1.1) brightness(1.1);
+            position: relative;
+            transition: background-color 1.5s ease-in-out; 
+            user-select: none;
+        }
+        
+        /* Blue Screen Scanline Effect */
+        #screen-area.blue-screen::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                #0000AA, 
+                #0000AA 1px,
+                rgba(0, 0, 0, 0.15) 2px, 
+                #0000AA 3px
+            );
+            opacity: 0.3;
+            pointer-events: none;
+        }
+
+        /* --- Terminal Content Styles --- */
+        .line { white-space: pre; height: 1.2em; margin-bottom: 5px; text-align: left; }
+        #top-text-line { text-align: center; margin-bottom: 50px; }
+        .cursor { font-weight: bold; display: inline-block; color: var(--text-color); animation: blockBlink 1.0s step-end infinite; }
+        @keyframes blockBlink { from, to { opacity: 0; } 50% { opacity: 1; } }
+        #input-prompt-container { display: flex; align-items: center; margin-top: 10px; }
+        #input-text { background: transparent; border: none; color: var(--text-color); font-family: inherit; font-size: inherit; caret-color: var(--text-color); outline: none; padding: 0; margin-left: 5px; flex-grow: 1; }
+
+        /* --- LOGO, GLOW & COPYRIGHT STYLES (Phase 2 Screen) --- */
+        #logo-container {
+            display: none; /* Initially hidden */
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            flex-direction: column; 
+            justify-content: center; align-items: center;
+            z-index: 10;
+        }
+        
+        /* Pink Pulsating Glow Background */
+        #logo-container::before {
+            content: ''; position: absolute;
+            top: 50%; left: 50%; transform: translate(-50%, -50%);
+            width: 300px; height: 300px;
+            background: var(--pink-glow);
+            border-radius: 50%; filter: blur(80px); 
+            opacity: 0; z-index: 9; 
+            transition: opacity 1.5s ease-in-out;
+            animation: logoGlowPulse 4s ease-in-out infinite; 
+        }
+
+        @keyframes logoGlowPulse { 0% { opacity: 0.2; } 50% { opacity: 0.6; } 100% { opacity: 0.2; } }
+
+        #image-logo {
+            max-width: 80%; max-height: 70vh; 
+            opacity: 0; 
+            transition: opacity 1.5s ease-in-out; 
+            filter: drop-shadow(0 0 10px rgba(255, 0, 255, 0.7)); 
+            margin-bottom: 20px; z-index: 10; 
+        }
+        
+        #copyright-text {
+            font-size: 18px; color: var(--text-color);
+            opacity: 0;
+            margin-top: 10px;
+            transition: opacity 1.5s ease-in-out; 
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+            z-index: 10;
+        }
+
+        /* --- VIDEO CONTAINER STYLES (Phase 3 Screen) --- */
+        #video-container {
+            display: none; /* Initially hidden */
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: #000;
+            z-index: 20; /* Ensure video is on top of logo */
+            opacity: 0;
+            transition: opacity 2.5s ease-in-out; /* Slow fade for video reveal */
+        }
+
+        #game-video {
+            width: 100%; height: 100%;
+            object-fit: cover; 
+        }
+    </style>
+</head>
+<body>
+
+<div id="screen-area" class="blue-screen">
+    <div id="top-text-line" class="line"></div>
+
+    <div id="output">
+        <div class="line" id="line1"></div>
+        <div class="line" id="line2"></div>
+        <div class="line" id="line3"></div>
+        <div class="line" id="line4"></div>
+        <div class="line" id="line5"></div>
+        
+        <div id="input-prompt-container">
+            <span>C:\></span>
+            <input type="text" id="input-text" autofocus autocomplete="off" spellcheck="false" size="1">
+        </div>
+    </div>
+    
+    <div id="logo-container">
+        <img id="image-logo" src="https://static.wikitide.net/avidwiki/thumb/5/5e/Rockstar32.png/350px-Rockstar32.png" alt="Rockstar North Logo">
+        
+        <span id="copyright-text">
+            ©2025 A YAGNA PRODUCTION & R* ALL RIGHTS RESERVED. 
+        </span>
+    </div>
+
+    <div id="video-container">
+        <video id="game-video" preload="auto">
+            <source src="vice_city_intro.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+    </div>
+    </div>
+
+<script>
+    // --- JavaScript for Interactive Typing and Scene Control ---
+
+    const systemResponseSequence = [
+        { id: 'line1', text: "SEARCHING SYSTEM DRIVE...", delay: 800 },
+        { id: 'line2', text: "VERIFICATION COMPLETE...", delay: 1200 },
+        { id: 'line3', text: "SEARCHING SERVER AND ID-- FOUND @yagna.patel2107-rnorth...", delay: 1200 },
+        { id: 'line4', text: "VICE CITY--", delay: 800 },
+        { id: 'line5', text: "LOADING VICE CITY--FOUND VICE CITY DEFENETIVE EDITION", delay: 2000 }
+    ];
+
+    const screenArea = document.getElementById('screen-area');
+    const topTextLine = document.getElementById('top-text-line');
+    const inputText = document.getElementById('input-text');
+    const inputPromptContainer = document.getElementById('input-prompt-container');
+    
+    // Logo elements
+    const logoContainer = document.getElementById('logo-container');
+    const imageLogo = document.getElementById('image-logo');
+    const copyrightText = document.getElementById('copyright-text'); 
+
+    // Video elements
+    const videoContainer = document.getElementById('video-container'); 
+    const gameVideo = document.getElementById('game-video'); 
+    
+    let stepIndex = 0;
+    let charIndex = 0;
+    const typingSpeed = 120; 
+    const blockCursor = '█'; 
+    const LOGO_DISPLAY_TIME_MS = 4000; // Time the logo is visible before video fade
+
+    // --- SCENE 1, 2, 3: TYPING AND INPUT (Unchanged) ---
+    function typeRockstarNorth() {
+        // ... (function implementation is here but skipped for brevity) ...
+        const text = "**********ROCKSTAR NORTH & YP**********";
+        if (charIndex < text.length) {
+            topTextLine.innerHTML = text.substring(0, charIndex + 1) + `<span class="cursor">${blockCursor}</span>`;
+            charIndex++;
+            setTimeout(typeRockstarNorth, typingSpeed);
+        } else {
+            topTextLine.innerHTML = text; 
+            charIndex = 0;
+            setTimeout(() => {
+                inputText.focus(); 
+                addInputListener();
+            }, 1000); 
+        }
+    }
+    
+    function addInputListener() {
+        function handleKeyDown(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault(); 
+                inputText.disabled = true; 
+                inputText.removeEventListener('keydown', handleKeyDown); 
+                const input = inputText.value.trim().toUpperCase();
+                const finalPrompt = document.createElement('div');
+                finalPrompt.className = 'line';
+                finalPrompt.innerHTML = `C:\\>${inputText.value}`;
+                inputPromptContainer.replaceWith(finalPrompt); 
+                if (input === "VICE CITY") {
+                    startSystemResponse(); 
+                } else {
+                    document.getElementById('line1').innerHTML = "ERROR: COMMAND NOT RECOGNIZED. ACCESS DENIED.";
+                    document.getElementById('line2').innerHTML = "SYSTEM HALTED.";
+                }
+            }
+        }
+        inputText.addEventListener('keydown', handleKeyDown);
+    }
+    
+    function startSystemResponse() {
+        document.getElementById('line1').innerHTML = '';
+        document.getElementById('line2').innerHTML = '';
+        if (stepIndex < systemResponseSequence.length) {
+            const currentStep = systemResponseSequence[stepIndex];
+            const currentElement = document.getElementById(currentStep.id);
+            if (charIndex < currentStep.text.length) {
+                const text = currentStep.text.substring(0, charIndex + 1);
+                currentElement.innerHTML = text + `<span class="cursor">${blockCursor}</span>`;
+                charIndex++;
+                setTimeout(startSystemResponse, typingSpeed);
+            } else {
+                currentElement.innerHTML = currentStep.text; 
+                charIndex = 0;
+                stepIndex++;
+                setTimeout(startSystemResponse, currentStep.delay);
+            }
+        } else {
+            startTransitionToLogo();
+        }
+    }
+
+    // --- SCENE 4: TRANSITION TO LOGO (First Phase) ---
+    function startTransitionToLogo() {
+        // Hide terminal output
+        const outputLines = document.getElementById('output').children;
+        for (let i = 0; i < outputLines.length; i++) {
+            outputLines[i].style.display = 'none';
+        }
+        topTextLine.style.display = 'none';
+
+        // 1. Transition screen to black (CSS handles 1.5s fade)
+        screenArea.style.backgroundColor = '#000';
+        screenArea.classList.remove('blue-screen');
+        screenArea.style.color = 'transparent';
+
+        // 2. After screen is black, reveal the logo
+        setTimeout(showLogo, 2500); 
+    }
+
+    function showLogo() {
+        // 1. Show the logo container
+        logoContainer.style.display = 'flex'; 
+
+        // 2. Start the logo and copyright fade-in
+        setTimeout(() => {
+            imageLogo.style.opacity = 1; 
+            copyrightText.style.opacity = 1;
+        }, 50); 
+
+        // 3. Pause for the defined time, then transition to video
+        setTimeout(playGameVideo, LOGO_DISPLAY_TIME_MS);
+    }
+
+    // --- SCENE 5: TRANSITION TO VIDEO (Second Phase) ---
+    function playGameVideo() {
+        // 1. **EXPLICITLY** SHOW THE VIDEO CONTAINER
+        videoContainer.style.display = 'block';
+
+        // 2. Set the volume
+        gameVideo.volume = 0.8; 
+
+        // 3. Start the slow fade-in (2.5 seconds, handled by CSS transition)
+        setTimeout(() => {
+            videoContainer.style.opacity = 1; 
+        }, 50);
+
+        // 4. Play the video
+        gameVideo.play().catch(error => {
+            console.error("Video playback failed. User interaction was registered, but policy still blocked play.", error);
+        });
+    }
+
+    // Initial load
+    window.onload = function() {
+        typeRockstarNorth();
+    };
+
+</script>
+
+</body>
+</html>
